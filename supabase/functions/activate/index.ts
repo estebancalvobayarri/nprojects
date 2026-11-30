@@ -12,7 +12,7 @@
 // Respuestas con «invalid: true» son definitivas (clave revocada, inexistente o sin hueco): la app quita Pro.
 // Cualquier otro fallo (red, 500) no debe quitar Pro.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
-import { corsHeaders, json, normalizeKey, maskEmail } from '../_shared/common.ts';
+import { LIVE, corsHeaders, json, normalizeKey, maskEmail } from '../_shared/common.ts';
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const MAX_DEVICES = Math.max(1, Number(Deno.env.get('LICENSE_MAX_DEVICES') ?? 2) || 2);
@@ -33,6 +33,8 @@ Deno.serve(async (req) => {
     const { data: lic, error: licErr } = await db.from('licenses').select('id,email,revoked,activations,livemode').eq('license_key', k).maybeSingle();
     if (licErr) throw licErr; // un fallo de la base de datos no debe quitar Pro a nadie
     if (!lic || lic.revoked) return json({ ok: false, invalid: true, error: 'No encontramos esa clave' }, 404);
+    // Con cobros reales, las claves compradas en modo de prueba no valen
+    if (LIVE && !lic.livemode) return json({ ok: false, invalid: true, error: 'Esa clave es de prueba y ya no es válida' }, 403);
     const ok = () => json({ ok: true, key: k, email: maskEmail(lic.email), test: !lic.livemode, maxDevices: MAX_DEVICES });
 
     // Versiones antiguas de la app, que no envían identificador de equipo: se comportan como antes.
