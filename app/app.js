@@ -319,7 +319,7 @@
         <div class="tl-labels num"><span>${clock(t0)}</span><span>${clock(t1)}</span></div>
       </div>
       <div class="btnrow"><button data-act="copy" data-what="text">Copiar resumen</button><button data-act="csv">Descargar CSV</button></div>
-      <button class="linkish" data-act="go" data-v="export">Exportar un periodo (semana, mes o fechas)…</button>
+      <button class="linkish" data-act="go" data-v="export">Exportar un periodo (semana, mes o fechas)…${limited() ? ' <span class="pro-badge">Pro</span>' : ''}</button>
       ${copyText ? `<textarea class="copybox" readonly aria-label="Texto para copiar">${esc(copyText)}</textarea>` : ''}`;
   }
 
@@ -387,7 +387,7 @@
     return `
       <form class="panel" data-form="license">
         <h3>Nprojects Pro</h3>
-        <p class="small muted">Hasta 10 proyectos a la vez, historial completo, estadísticas y exportación. Pago único de 29 €. Una licencia personal para 2 equipos o navegadores.</p>
+        <p class="small muted">Hasta 10 proyectos a la vez, historial completo, estadísticas y exportación por periodos (CSV). Pago único de 29 €. Una licencia personal para 2 equipos o navegadores.</p>
         <div class="addrow"><input name="key" placeholder="NPRJ-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" aria-label="Clave de licencia"><button class="primary" type="submit" ${activating ? 'disabled' : ''}>${activating ? 'Comprobando…' : 'Activar'}</button></div>
         <p class="small muted">¿Aún no la tienes? <a href="../comprar/" target="_blank" rel="noopener">Comprar Pro</a></p>
       </form>`;
@@ -463,7 +463,7 @@
           <button data-act="export">Descargar copia</button>
           <button data-act="import">Importar copia</button>
         </div>
-        <button data-act="go" data-v="export">Exportar a CSV por periodo</button>
+        <button data-act="go" data-v="export">Exportar a CSV por periodo${limited() ? ' <span class="pro-badge">Pro</span>' : ''}</button>
         <input type="file" accept="application/json,.json" class="file-hidden" id="importFile">
       </div>
       <div class="panel">
@@ -583,6 +583,14 @@
     return 'Del ' + f.toLocaleDateString('es-ES', f.getFullYear() === t.getFullYear() ? o : { ...o, year: 'numeric' }) + ' al ' + t.toLocaleDateString('es-ES', { ...o, year: 'numeric' });
   }
   function exportHTML() {
+    // Plan Gratis: la exportación por periodos es de Pro (el CSV del día y la copia de seguridad siguen libres)
+    if (limited()) return backHead('Exportar a CSV') + `
+      <div class="panel">
+        <h3>Exportar por periodos es de Pro <span class="pro-badge">Pro</span></h3>
+        <p class="small muted">Con Pro descargas en CSV una semana, un mes o las fechas que quieras, de todos tus proyectos o de uno solo.</p>
+        <p class="small muted">En el plan Gratis puedes descargar el CSV de cada día desde el <em>Resumen</em> y hacer una copia de seguridad completa desde <em>Ajustes</em>.</p>
+        <button class="primary" data-act="go" data-v="settings">Activar Pro</button>
+      </div>`;
     const [from, to] = presetRange(exp.preset);
     const valid = from <= to;
     const list = valid ? segsInRange(from, to, exp.project) : [];
@@ -613,6 +621,7 @@
       <div class="hint">Una fila por tramo, con fecha, proyecto, inicio, fin, minutos y horas. Se abre directamente en Excel.</div>`;
   }
   function doCsvRange() {
+    if (limited()) return;
     const [from, to] = presetRange(exp.preset);
     const list = segsInRange(from, to, exp.project);
     if (!list.length) return;
