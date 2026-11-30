@@ -201,3 +201,11 @@ button[disabled]{opacity:.6;cursor:default}
 .license-box{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 24px;padding:16px 20px;background:#fff;border:1px solid var(--line);border-radius:14px}
 .license-box code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:22px;font-weight:600;letter-spacing:.04em;color:var(--ink)}
 a.btn-dark,a.btn-primary{display:inline-flex;align-items:center;text-decoration:none}
+
+/* Nota solo para móviles: la app se usa en el ordenador */
+.mobile-only{display:none}
+@media (max-width:760px) and (pointer:coarse){
+  .mobile-only{display:block}
+}
+.mobile-tip{margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card, #fff);font-size:14px;line-height:1.5}
+.mobile-tip a{color:inherit;text-decoration:underline;text-underline-offset:2px;font-weight:600;white-space:nowrap}
