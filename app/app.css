@@ -210,3 +210,13 @@
   .locked{border-style:dashed}
   .locked h3{margin:0;font-size:15px}
   .datenav.nocap span{text-transform:none}
+
+  /* Aviso en el móvil */
+  #app.mobile{justify-content:center}
+  .mobile-note{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:28px 8px}
+  .mobile-note h2{font-size:22px;line-height:1.25;margin:4px 0 0}
+  .mobile-note p{margin:0;max-width:340px;line-height:1.5}
+  .mobile-actions{display:flex;flex-direction:column;gap:8px;width:100%;max-width:320px;margin-top:8px}
+  .mobile-actions .btn,.mobile-actions button{display:block;text-align:center;text-decoration:none;padding:12px 14px;border-radius:12px;font-weight:600}
+  .mobile-actions .btn.primary{background:var(--accent);color:var(--bg);border:1px solid var(--accent)}
+  .mobile-url{font-size:13px;color:var(--muted);user-select:all}

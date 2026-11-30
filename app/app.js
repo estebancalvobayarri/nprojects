@@ -211,8 +211,43 @@
     });
   }
 
+  // ---------- Aviso en el móvil ----------
+  // Nprojects está pensada para el ordenador: en un teléfono se avisa antes de entrar
+  // (se puede seguir igualmente y no se vuelve a mostrar en ese navegador).
+  function isPhone() {
+    const uad = navigator.userAgentData;
+    if (uad && typeof uad.mobile === 'boolean') return uad.mobile;
+    if (/iPhone|iPod|Android.+Mobile|Windows Phone|Mobile.+Firefox|Opera Mini/i.test(navigator.userAgent)) return true;
+    return window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+  }
+  const APP_URL = 'https://nprojects.app/app/';
+  function mobileHTML() {
+    const mail = 'mailto:?subject=' + encodeURIComponent('nprojects para el ordenador')
+      + '&body=' + encodeURIComponent('Abrir nprojects en el ordenador (Chrome o Edge): ' + APP_URL);
+    return `
+      <div class="mobile-note">
+        <div class="mobile-logo">${LOGO.replace('width="18" height="18"', 'width="40" height="40"')}</div>
+        <h2>Nprojects está pensada para el ordenador</h2>
+        <p>Es un contador que vive en una esquina de tu pantalla mientras trabajas: se usa y se instala en el ordenador, desde <strong>Chrome o Edge</strong>, en Windows o Mac.</p>
+        <p class="muted small">En el móvil no tiene ventana flotante ni atajos, y tus datos se guardan solo en el navegador donde la uses.</p>
+        <div class="mobile-actions">
+          <a class="btn primary" href="${mail}">Enviarme el enlace por email</a>
+          <button data-act="mobile-copy">Copiar enlace</button>
+        </div>
+        <p class="mobile-url num">nprojects.app/app</p>
+        <button class="linkish" data-act="mobile-ok">Usarla igualmente en el móvil</button>
+      </div>`;
+  }
+
   // ---------- Pintado ----------
   function render() {
+    if (!pipWin && !prefs.mobileOk && isPhone()) {
+      $('#banner').innerHTML = '';
+      $('#view').innerHTML = mobileHTML();
+      app.classList.add('mobile');
+      return;
+    }
+    app.classList.remove('mobile');
     renderBanner();
     const v = $('#view');
     v.innerHTML = ({ main: mainHTML, summary: summaryHTML, segments: segmentsHTML, projects: projectsHTML, settings: settingsHTML, feedback: feedbackHTML, export: exportHTML, stats: statsHTML }[view] || mainHTML)();
@@ -897,6 +932,12 @@
     }
     if (act === 'fb-again') { feedbackSent = false; return render(); }
     if (act === 'install') return doInstall();
+    if (act === 'mobile-ok') { prefs.mobileOk = true; prefsSave(); track('mobile_continue'); return render(); }
+    if (act === 'mobile-copy') {
+      const done = () => toast('Enlace copiado. Ábrelo en Chrome o Edge en tu ordenador.');
+      if (navigator.clipboard) return navigator.clipboard.writeText(APP_URL).then(done, () => toast(APP_URL));
+      return toast(APP_URL);
+    }
   });
 
   app.addEventListener('submit', ev => {
@@ -991,6 +1032,7 @@
   readInvite();
   mLoad();
   if (standalone()) track('standalone');
+  if (isPhone() && !prefs.mobileOk) track('mobile_notice');
   render();
   // Clave guardada por la página de «gracias» tras la compra: se activa sola
   try { const pend = localStorage.getItem(LS_PENDING_KEY); if (pend && !isPro()) activateLicense(pend, true); } catch (e) {}
