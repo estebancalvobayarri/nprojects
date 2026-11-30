@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../styles.css?v=20261121c">
+<link rel="stylesheet" href="../styles.css?v=20261130a">
 </head>
 <body>
 
@@ -23,7 +23,6 @@
 </header>
 
 <main class="wrap legal buy">
-  <p class="buy-test" id="testNote">Pagos en <strong>modo de prueba</strong>: usa la tarjeta 4242 4242 4242 4242, cualquier fecha futura y cualquier CVC. No se cobra nada.</p>
   <h1>Nprojects Pro</h1>
   <p class="legal-lead">Pago único de <strong>29 €</strong>, IVA incluido. Sin suscripciones.</p>
   <ul class="buy-list">
@@ -32,7 +31,7 @@
     <li>Una licencia personal para la app web y la futura app de Windows, en hasta 2 equipos</li>
   </ul>
   <p class="buy-msg" id="buyMsg" hidden></p>
-  <p><a class="btn-dark buy-btn" href="https://owgnozgnkqllqpwlcedm.supabase.co/functions/v1/checkout" rel="nofollow">Comprar por 29 €</a></p>
+  <p><a class="btn-dark buy-btn" id="buyBtn" href="#" rel="nofollow">Comprar por 29 €</a></p>
   <p class="small-note">El pago lo gestiona Stripe, que actúa como vendedor y se encarga del IVA. Al terminar verás tu clave de licencia y recibirás el recibo por email. Si tienes un código de fundador, podrás introducirlo en la página de pago. Al comprar aceptas las <a href="../aviso-legal/#licencia">condiciones de la licencia</a>.</p>
 </main>
 
@@ -40,8 +39,10 @@
   <span>© 2026 nprojects</span>
   <span class="foot-links"><a href="../aviso-legal/">Aviso legal</a><a href="../privacidad/">Privacidad</a><a href="mailto:nprojects@nprojects.app">nprojects@nprojects.app</a></span>
 </footer>
+<script src="../config.js"></script>
 <script>
 (function () {
+  document.getElementById('buyBtn').href = (window.NPROJECTS_CONFIG.apiUrl || '').replace(/\/$/, '') + '/checkout';
   var q = new URLSearchParams(location.search), m = document.getElementById('buyMsg');
   if (q.has('cancelado')) { m.textContent = 'Has cancelado el pago. No se ha cobrado nada.'; m.hidden = false; }
   if (q.has('error')) { m.textContent = 'No hemos podido abrir la página de pago. Inténtalo de nuevo en unos minutos o escríbenos a nprojects@nprojects.app.'; m.hidden = false; }

@@ -1,10 +1,6 @@
-// Configuración de la lista de espera.
-// Mientras supabaseUrl y supabaseAnonKey estén vacíos, el formulario funciona
-// en modo demostración: muestra la confirmación pero no guarda el email.
-// La clave publicable de Supabase es pública por diseño; la seguridad la dan las
-// políticas RLS de la tabla (solo permitir INSERT, nunca SELECT).
+// Dirección de la API de nprojects (Cloudflare Worker «nprojects-api», carpeta worker/).
+// La usan la lista de aviso, la app (estadísticas, comentarios, licencias) y las páginas de compra.
+// Vacía = modo demostración: el formulario muestra la confirmación pero no guarda nada.
 window.NPROJECTS_CONFIG = {
-  supabaseUrl: 'https://owgnozgnkqllqpwlcedm.supabase.co',
-  supabaseAnonKey: 'sb_publishable_PHItoJ12N51lhlliV2tfeA_TZ1XnxRa',
-  table: 'waitlist'
+  apiUrl: 'https://nprojects-api.estebancalvobayarri.workers.dev'
 };

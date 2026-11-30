@@ -1,10 +1,10 @@
 (() => {
   'use strict';
-  const APP_VERSION = 'web-0.1';
+  const APP_VERSION = 'web-1.0';
   const PALETTE = ['#4f7cff','#f2994a','#27ae60','#eb5757','#9b51e0','#2d9cdb','#e0b400','#e056a0','#00a99d','#8d6e63'];
   const MAX = 10;
-  // Plan Gratis: límites desactivados durante la beta. Ponlo a true al lanzar el Pro.
-  const FREE_LIMITS = false;
+  // Plan Gratis: con límites desde el lanzamiento (ponlo a false para desactivarlos).
+  const FREE_LIMITS = true;
   const FREE_MAX = 3, FREE_DAYS = 7;
   const LS_PENDING_KEY = 'nprojects-license-pending';
   const LS_DEVICE = 'nprojects-device-id';
@@ -128,14 +128,13 @@
     if (e.key === LS_KEY) { try { S = normalize(JSON.parse(e.newValue || 'null')); } catch (_) {} softRender(); }
   });
 
-  // ---------- Supabase (solo inserción) ----------
-  const sbOn = () => !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
-  function sbInsert(table, row, keepalive) {
+  // ---------- API de nprojects (Cloudflare Worker) ----------
+  const API = (CFG.apiUrl || '').replace(/\/$/, '');
+  const sbOn = () => !!API && API.indexOf('SUBDOMINIO') < 0;
+  function sbInsert(route, row, keepalive) {
     if (!sbOn()) return Promise.reject(new Error('sin configurar'));
-    const headers = { 'Content-Type': 'application/json', apikey: CFG.supabaseAnonKey, Prefer: 'return=minimal' };
-    if (CFG.supabaseAnonKey.indexOf('sb_') !== 0) headers.Authorization = 'Bearer ' + CFG.supabaseAnonKey;
-    return fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/' + table, {
-      method: 'POST', headers, body: JSON.stringify(row), keepalive: !!keepalive
+    return fetch(API + '/' + route, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(row), keepalive: !!keepalive
     }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); });
   }
 
@@ -164,7 +163,7 @@
     const sig = JSON.stringify(row);
     if (sig === M.sent) return;
     M.sent = sig; mSave();
-    sbInsert('usage_daily', row, keepalive).catch(() => { M.sent = ''; mSave(); });
+    sbInsert('usage', row, keepalive).catch(() => { M.sent = ''; mSave(); });
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') mFlush(true); });
 
@@ -237,7 +236,7 @@
     const a = S.active;
     const top = `
       <div class="topbar">
-        <a class="logo" href="../" title="Web de nprojects">${LOGO}nprojects <span class="beta">beta</span></a>
+        <a class="logo" href="../" title="Web de nprojects">${LOGO}nprojects</a>
         ${installEvt && !standalone() ? '<button class="install" data-act="install">Instalar app</button>' : ''}
       </div>`;
     const head = `
@@ -416,8 +415,8 @@
     return o ? `${b} · ${o}` : b;
   }
   function licenseCall(key, action) {
-    return fetch(CFG.supabaseUrl + '/functions/v1/activate', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.supabaseAnonKey || '' },
+    return fetch(API + '/activate', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ key, device: deviceId(), label: deviceLabel(), action })
     }).then(r => r.json().catch(() => ({})));
   }
@@ -425,7 +424,7 @@
 
   // Comprueba la clave con el servidor y, si es válida, activa Pro en este navegador
   function activateLicense(key, quiet) {
-    if (!CFG.supabaseUrl) { if (!quiet) toast('No se puede activar sin conexión al servidor'); return Promise.resolve(false); }
+    if (!sbOn()) { if (!quiet) toast('No se puede activar sin conexión al servidor'); return Promise.resolve(false); }
     activating = true; if (!quiet) render();
     return licenseCall(key, 'activate').then(d => {
       activating = false;
@@ -443,7 +442,7 @@
   // Comprobación periódica: si la clave se ha revocado o este equipo ya no está autorizado, se quita Pro.
   // Sin conexión o si el servidor falla, Pro se mantiene y se vuelve a intentar más tarde.
   function checkLicense() {
-    if (!isPro() || !CFG.supabaseUrl || navigator.onLine === false) return;
+    if (!isPro() || !sbOn() || navigator.onLine === false) return;
     if (prefs.licenseCheckedAt && Date.now() - prefs.licenseCheckedAt < LICENSE_CHECK_MS) return;
     licenseCall(prefs.license, 'check').then(d => {
       if (!isPro()) return;
@@ -470,7 +469,7 @@
       <div class="panel">
         <h3>Estadísticas anónimas</h3>
         <label class="check"><input type="checkbox" data-pref="stats" ${prefs.stats ? 'checked' : ''}>
-          <span>Compartir estadísticas anónimas de uso para mejorar la beta. Solo se envía qué días usas nprojects, cuántas veces cambias de proyecto, cuántos proyectos tienes, qué funciones usas y, si entraste con un enlace de invitación, su código de grupo. Nunca los nombres de tus proyectos ni tus tiempos.</span></label>
+          <span>Compartir estadísticas anónimas de uso para mejorar nprojects. Solo se envía qué días usas nprojects, cuántas veces cambias de proyecto, cuántos proyectos tienes, qué funciones usas y, si entraste con un enlace de invitación, su código de grupo. Nunca los nombres de tus proyectos ni tus tiempos.</span></label>
         <p class="small muted"><a href="../privacidad/" target="_blank" rel="noopener">Política de privacidad</a></p>
       </div>
       ${!standalone() ? `<div class="panel">
@@ -489,14 +488,14 @@
         <p class="small muted">Elimina proyectos, tramos e historial de este navegador. No se puede deshacer.</p>
         <button class="danger" data-act="wipe">Borrar todos los datos</button>
       </div>
-      <div class="hint">Nprojects ${APP_VERSION} · beta gratuita</div>`;
+      <div class="hint">Nprojects ${APP_VERSION} · ${isPro() ? 'Pro' : 'plan Gratis'}</div>`;
   }
 
   function feedbackHTML() {
     if (feedbackSent) return backHead('Comentarios') + `<div class="ok-msg">¡Gracias! Lo leemos todo.</div><button data-act="fb-again">Enviar otro comentario</button>`;
     return backHead('Comentarios') + `
       <form class="panel" data-form="feedback">
-        <p class="small muted">¿Qué te falta, qué te sobra, qué te molesta? Cualquier comentario nos ayuda a mejorar la beta.</p>
+        <p class="small muted">¿Qué te falta, qué te sobra, qué te molesta? Cualquier comentario nos ayuda a mejorar nprojects.</p>
         <div class="field"><label class="lbl" for="fb-msg">Tu comentario</label><textarea id="fb-msg" name="message" maxlength="4000" required></textarea></div>
         <div class="field"><label class="lbl" for="fb-email">Tu email (opcional, si quieres respuesta)</label><input id="fb-email" name="email" type="email" maxlength="254" autocomplete="email"></div>
         <p class="small muted">Lo guardamos para leerlo y, si dejas tu email, responderte. Más detalles en la <a href="../privacidad/" target="_blank" rel="noopener">política de privacidad</a>.</p>
@@ -531,7 +530,7 @@
     const cs = $('#curSeg'); if (cs && a) cs.textContent = hms(Date.now() - a.s);
     const dt = $('#dayTotal'); if (dt) dt.textContent = hm(sum);
     app.querySelectorAll('[data-ptime]').forEach(el => el.textContent = hms(t[el.dataset.ptime] || 0));
-    document.title = a ? `● ${hms(t[a.p] || 0)} · ${pname(a.p)}` : 'nprojects · beta';
+    document.title = a ? `● ${hms(t[a.p] || 0)} · ${pname(a.p)}` : 'nprojects';
   }
 
   // ---------- Copiar y exportar ----------
@@ -710,7 +709,7 @@
     if (act === 'unlicense') {
       if (!confirm('¿Quitar la licencia Pro de este navegador? Podrás volver a activarla con tu clave.')) return;
       const k = prefs.license;
-      if (CFG.supabaseUrl) licenseCall(k, 'release').catch(() => {});
+      if (sbOn()) licenseCall(k, 'release').catch(() => {});
       dropLicense(); return render();
     }
     if (act === 'prev') {

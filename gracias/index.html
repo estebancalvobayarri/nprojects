@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../styles.css?v=20261121c">
+<link rel="stylesheet" href="../styles.css?v=20261130a">
 </head>
 <body>
 
@@ -44,9 +44,10 @@
   <span>© 2026 nprojects</span>
   <span class="foot-links"><a href="../aviso-legal/">Aviso legal</a><a href="../privacidad/">Privacidad</a><a href="mailto:nprojects@nprojects.app">nprojects@nprojects.app</a></span>
 </footer>
+<script src="../config.js"></script>
 <script>
 (function () {
-  var FN = 'https://owgnozgnkqllqpwlcedm.supabase.co/functions/v1';
+  var FN = (window.NPROJECTS_CONFIG.apiUrl || '').replace(/\/$/, '');
   var id = new URLSearchParams(location.search).get('session_id') || '';
   var $ = function (i) { return document.getElementById(i); };
   function fail(msg) { $('gTitle').textContent = 'Algo no ha ido bien'; $('gLead').textContent = msg; }

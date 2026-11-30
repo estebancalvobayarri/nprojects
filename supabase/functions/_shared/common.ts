@@ -120,18 +120,18 @@ Enviado por nprojects · Aviso legal: ${SITE}/aviso-legal/`;
 }
 
 export function welcomeEmail() {
-  const subject = 'Ya estás en la lista de nprojects';
+  const subject = 'Te avisaremos cuando salga nprojects para Windows';
   const html = emailLayout(`
 <h1 style="font-size:22px;margin:0 0 12px">¡Gracias por apuntarte!</h1>
-<p style="margin:0 0 16px">Ya estás en la lista de espera de nprojects, el contador de tiempo para quien lleva varios proyectos a la vez.</p>
-<p style="margin:0 0 16px">La beta ya está en marcha y damos acceso por tandas. Te escribiremos cuando sea tu turno, junto con tu <strong>precio de fundador: 19 €, pago único</strong>.</p>
+<p style="margin:0 0 16px">Ya estás en la lista de nprojects para Windows. Te escribiremos cuando salga, junto con tu <strong>precio de fundador: 19 €, pago único</strong>.</p>
+<p style="margin:0 0 16px">Mientras tanto, ya puedes usar la app web en Chrome o Edge, gratis y sin cuenta: <a href="${SITE}/app/" style="color:#C2410C">abrir nprojects</a>.</p>
 <p style="margin:0 0 16px">Mientras tanto, si tienes ideas o dudas, responde a este correo: lo leemos todo.</p>
 <p style="margin:0;font-size:13px;color:#8A867D">Solo te escribiremos sobre nprojects. Si no quieres recibir más correos, responde con la palabra BAJA.</p>`);
   const text = `¡Gracias por apuntarte!
 
-Ya estás en la lista de espera de nprojects, el contador de tiempo para quien lleva varios proyectos a la vez.
+Ya estás en la lista de nprojects para Windows. Te escribiremos cuando salga, junto con tu precio de fundador: 19 €, pago único.
 
-La beta ya está en marcha y damos acceso por tandas. Te escribiremos cuando sea tu turno, junto con tu precio de fundador: 19 €, pago único.
+Mientras tanto, ya puedes usar la app web en Chrome o Edge, gratis y sin cuenta: ${SITE}/app/
 
 Mientras tanto, si tienes ideas o dudas, responde a este correo: lo leemos todo.
 

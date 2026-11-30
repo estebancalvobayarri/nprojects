@@ -154,7 +154,6 @@
   /* Cabecera de la app */
   .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .logo{display:flex;align-items:center;gap:7px;font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink)}
-  .beta{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--brand);border:1px solid var(--brand);border-radius:999px;padding:1px 6px}
   .topbar .links button{padding:4px 6px}
   #app.in-pip .topbar, #app.compact .topbar{display:none}
 
