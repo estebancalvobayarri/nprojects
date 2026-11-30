@@ -11,7 +11,7 @@
   "d1_databases": [{ "binding": "DB", "database_name": "nprojects" }],
   "vars": {
     // "live" para cobrar de verdad (necesita STRIPE_SECRET_KEY_LIVE y STRIPE_WEBHOOK_SECRET_LIVE)
-    "STRIPE_MODE": "test",
+    "STRIPE_MODE": "live",
     "SITE_URL": "https://nprojects.app",
     "LICENSE_MAX_DEVICES": "2"
   }
