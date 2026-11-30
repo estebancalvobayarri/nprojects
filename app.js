@@ -2,7 +2,7 @@
   var cfg = window.NPROJECTS_CONFIG || {};
   var live = !!(cfg.supabaseUrl && cfg.supabaseAnonKey);
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  var OK_TEXT = '¡Estás dentro! Te avisaremos en cuanto abramos la beta.';
+  var OK_TEXT = '¡Apuntado! Te avisaremos cuando salga la app de Windows.';
 
   function show(form, text, kind) {
     var msg = form.querySelector('.msg');
