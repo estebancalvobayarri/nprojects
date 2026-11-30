@@ -44,9 +44,10 @@
   <span>© 2026 nprojects</span>
   <span class="foot-links"><a href="../aviso-legal/">Aviso legal</a><a href="../privacidad/">Privacidad</a><a href="mailto:nprojects@nprojects.app">nprojects@nprojects.app</a></span>
 </footer>
+<script src="../config.js"></script>
 <script>
 (function () {
-  var FN = 'https://owgnozgnkqllqpwlcedm.supabase.co/functions/v1';
+  var FN = (window.NPROJECTS_CONFIG.apiUrl || '').replace(/\/$/, '');
   var id = new URLSearchParams(location.search).get('session_id') || '';
   var $ = function (i) { return document.getElementById(i); };
   function fail(msg) { $('gTitle').textContent = 'Algo no ha ido bien'; $('gLead').textContent = msg; }

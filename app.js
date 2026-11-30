@@ -1,6 +1,7 @@
 (function () {
   var cfg = window.NPROJECTS_CONFIG || {};
-  var live = !!(cfg.supabaseUrl && cfg.supabaseAnonKey);
+  var api = (cfg.apiUrl || '').replace(/\/$/, '');
+  var live = !!api && api.indexOf('SUBDOMINIO') < 0;
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var OK_TEXT = '¡Apuntado! Te avisaremos cuando salga la app de Windows.';
 
@@ -12,13 +13,9 @@
 
   function save(email, source) {
     if (!live) return Promise.resolve();
-    var headers = { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey, Prefer: 'return=minimal' };
-    // Las claves antiguas (JWT) van también como Bearer; las nuevas sb_publishable_ solo como apikey
-    if (cfg.supabaseAnonKey.indexOf('sb_') !== 0) headers.Authorization = 'Bearer ' + cfg.supabaseAnonKey;
-    var url = cfg.supabaseUrl.replace(/\/$/, '') + '/rest/v1/' + (cfg.table || 'waitlist');
-    return fetch(url, {
+    return fetch(api + '/waitlist', {
       method: 'POST',
-      headers: headers,
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         email: email,
         source: source,
@@ -26,8 +23,7 @@
         referrer: document.referrer || null
       })
     }).then(function (res) {
-      // 409 = el email ya estaba apuntado: para el usuario es un éxito
-      if (!res.ok && res.status !== 409) throw new Error('HTTP ' + res.status);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
     });
   }
 

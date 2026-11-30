@@ -128,14 +128,13 @@
     if (e.key === LS_KEY) { try { S = normalize(JSON.parse(e.newValue || 'null')); } catch (_) {} softRender(); }
   });
 
-  // ---------- Supabase (solo inserción) ----------
-  const sbOn = () => !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
-  function sbInsert(table, row, keepalive) {
+  // ---------- API de nprojects (Cloudflare Worker) ----------
+  const API = (CFG.apiUrl || '').replace(/\/$/, '');
+  const sbOn = () => !!API && API.indexOf('SUBDOMINIO') < 0;
+  function sbInsert(route, row, keepalive) {
     if (!sbOn()) return Promise.reject(new Error('sin configurar'));
-    const headers = { 'Content-Type': 'application/json', apikey: CFG.supabaseAnonKey, Prefer: 'return=minimal' };
-    if (CFG.supabaseAnonKey.indexOf('sb_') !== 0) headers.Authorization = 'Bearer ' + CFG.supabaseAnonKey;
-    return fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/' + table, {
-      method: 'POST', headers, body: JSON.stringify(row), keepalive: !!keepalive
+    return fetch(API + '/' + route, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(row), keepalive: !!keepalive
     }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); });
   }
 
@@ -164,7 +163,7 @@
     const sig = JSON.stringify(row);
     if (sig === M.sent) return;
     M.sent = sig; mSave();
-    sbInsert('usage_daily', row, keepalive).catch(() => { M.sent = ''; mSave(); });
+    sbInsert('usage', row, keepalive).catch(() => { M.sent = ''; mSave(); });
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') mFlush(true); });
 
@@ -416,8 +415,8 @@
     return o ? `${b} · ${o}` : b;
   }
   function licenseCall(key, action) {
-    return fetch(CFG.supabaseUrl + '/functions/v1/activate', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.supabaseAnonKey || '' },
+    return fetch(API + '/activate', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ key, device: deviceId(), label: deviceLabel(), action })
     }).then(r => r.json().catch(() => ({})));
   }
@@ -425,7 +424,7 @@
 
   // Comprueba la clave con el servidor y, si es válida, activa Pro en este navegador
   function activateLicense(key, quiet) {
-    if (!CFG.supabaseUrl) { if (!quiet) toast('No se puede activar sin conexión al servidor'); return Promise.resolve(false); }
+    if (!sbOn()) { if (!quiet) toast('No se puede activar sin conexión al servidor'); return Promise.resolve(false); }
     activating = true; if (!quiet) render();
     return licenseCall(key, 'activate').then(d => {
       activating = false;
@@ -443,7 +442,7 @@
   // Comprobación periódica: si la clave se ha revocado o este equipo ya no está autorizado, se quita Pro.
   // Sin conexión o si el servidor falla, Pro se mantiene y se vuelve a intentar más tarde.
   function checkLicense() {
-    if (!isPro() || !CFG.supabaseUrl || navigator.onLine === false) return;
+    if (!isPro() || !sbOn() || navigator.onLine === false) return;
     if (prefs.licenseCheckedAt && Date.now() - prefs.licenseCheckedAt < LICENSE_CHECK_MS) return;
     licenseCall(prefs.license, 'check').then(d => {
       if (!isPro()) return;
@@ -710,7 +709,7 @@
     if (act === 'unlicense') {
       if (!confirm('¿Quitar la licencia Pro de este navegador? Podrás volver a activarla con tu clave.')) return;
       const k = prefs.license;
-      if (CFG.supabaseUrl) licenseCall(k, 'release').catch(() => {});
+      if (sbOn()) licenseCall(k, 'release').catch(() => {});
       dropLicense(); return render();
     }
     if (act === 'prev') {

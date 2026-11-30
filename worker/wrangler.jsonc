@@ -1,0 +1,18 @@
+// API de nprojects (Cloudflare Workers + D1). Se despliega sola desde GitHub (Workers Builds),
+// con «worker» como carpeta raíz. La base de datos D1 se crea sola en el primer despliegue
+// y las tablas, en la primera petición.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "nprojects-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "d1_databases": [{ "binding": "DB", "database_name": "nprojects" }],
+  "vars": {
+    // "live" para cobrar de verdad (necesita STRIPE_SECRET_KEY_LIVE y STRIPE_WEBHOOK_SECRET_LIVE)
+    "STRIPE_MODE": "test",
+    "SITE_URL": "https://nprojects.app",
+    "LICENSE_MAX_DEVICES": "2"
+  }
+}
