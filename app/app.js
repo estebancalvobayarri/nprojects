@@ -42,6 +42,7 @@
   let copyText = null;
   let exp = { preset: 'this-month', from: null, to: null, project: 'all' };
   let feedbackSent = false;
+  let stat = { span: 'week', off: 0 };
 
   // ---------- Utilidades ----------
   const isPro = () => !!prefs.license;
@@ -214,7 +215,7 @@
   function render() {
     renderBanner();
     const v = $('#view');
-    v.innerHTML = ({ main: mainHTML, summary: summaryHTML, segments: segmentsHTML, projects: projectsHTML, settings: settingsHTML, feedback: feedbackHTML, export: exportHTML }[view] || mainHTML)();
+    v.innerHTML = ({ main: mainHTML, summary: summaryHTML, segments: segmentsHTML, projects: projectsHTML, settings: settingsHTML, feedback: feedbackHTML, export: exportHTML, stats: statsHTML }[view] || mainHTML)();
     app.classList.toggle('compact', !!prefs.compact && view === 'main');
     tick();
     fitWindow(false);
@@ -277,6 +278,7 @@
       <div class="hint tip">Clic en un proyecto para cambiar · Clic en el activo para pausar</div>
       <nav class="links">
         <button data-act="go" data-v="summary">Resumen</button>
+        <button data-act="go" data-v="stats">Estadísticas</button>
         <button data-act="go" data-v="segments">Tramos</button>
         <button data-act="go" data-v="projects">Proyectos</button>
         <button data-act="compact">${prefs.compact ? 'Vista normal' : 'Compacto'}</button>
@@ -698,6 +700,137 @@
   let toastT;
   function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600); }
 
+  // ---------- Estadísticas (Pro; en Gratis, vista previa de la semana actual) ----------
+  const WD = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+  const mondayOf = k => { const x = keyToDate(k); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return dk(x.getTime()); };
+  const daysBetween = (a, b) => Math.round((keyToDate(b) - keyToDate(a)) / 86400e3);
+  // Periodo [desde, hasta] de la semana o el mes desplazado `off` periodos hacia atrás
+  function statRange(span, off) {
+    const today = todayKey();
+    if (span === 'week') { const m = shiftKey(mondayOf(today), 7 * off); return [m, shiftKey(m, 6)]; }
+    const d = keyToDate(today);
+    return [dk(new Date(d.getFullYear(), d.getMonth() + off, 1).getTime()), dk(new Date(d.getFullYear(), d.getMonth() + off + 1, 0).getTime())];
+  }
+  function statData(from, to) {
+    const list = segsInRange(from, to, 'all');
+    const tot = {}, perDay = {}, hours = Array.from({ length: 7 }, () => new Array(24).fill(0));
+    let sum = 0, switches = 0, prev = null;
+    for (const { k, g } of list) {
+      const d = g.e - g.s; sum += d;
+      tot[g.p] = (tot[g.p] || 0) + d;
+      (perDay[k] = perDay[k] || {})[g.p] = (perDay[k][g.p] || 0) + d;
+      if (prev && prev.k === k && prev.p !== g.p) switches++;
+      prev = { k, p: g.p };
+      // Reparte el tramo por franjas de una hora
+      for (let s = g.s; s < g.e;) {
+        const t = new Date(s), next = new Date(t); next.setMinutes(60, 0, 0);
+        const e = Math.min(g.e, next.getTime());
+        hours[(t.getDay() + 6) % 7][t.getHours()] += e - s; s = e;
+      }
+    }
+    const worked = Object.keys(perDay).filter(k => Object.values(perDay[k]).some(v => v > 0)).length;
+    return { list, tot, perDay, hours, sum, switches, worked };
+  }
+  const signed = ms => (ms > 0 ? '+' : ms < 0 ? '−' : '±') + hm(Math.abs(ms));
+
+  function statsHTML() {
+    const free = limited();
+    if (free) { stat.span = 'week'; stat.off = 0; }
+    // Plan Gratis: vista previa de los últimos 7 días (lo mismo que su historial)
+    const [from, to] = free ? [shiftKey(todayKey(), -(FREE_DAYS - 1)), todayKey()] : statRange(stat.span, stat.off);
+    const today = todayKey(), isNow = from <= today && today <= to;
+    const cur = statData(from, to);
+    // Comparación justa: si el periodo está en curso, frente a los mismos días del periodo anterior
+    const [pFrom, pTo0] = statRange(stat.span, stat.off - 1);
+    const pTo = isNow ? (stat.span === 'week' ? shiftKey(pFrom, daysBetween(from, today)) : (() => { const d = keyToDate(pFrom); d.setDate(Math.min(keyToDate(today).getDate(), keyToDate(pTo0).getDate())); return dk(d.getTime()); })()) : pTo0;
+    const prv = free ? null : statData(pFrom, pTo);
+    const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+    const title = free ? `Últimos ${FREE_DAYS} días` : stat.span === 'week'
+      ? (stat.off === 0 ? 'Esta semana' : stat.off === -1 ? 'Semana pasada' : rangeLabel(from, to))
+      : cap(keyToDate(from).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }));
+
+    const head = backHead('Estadísticas') + `
+      <div class="seg-toggle" role="group" aria-label="Periodo">
+        <button data-act="st-span" data-span="week" class="${stat.span === 'week' ? 'on' : ''}">Semana</button>
+        <button data-act="st-span" data-span="month" class="${stat.span === 'month' ? 'on' : ''}">Mes${free ? ' <span class="pro-badge">Pro</span>' : ''}</button>
+      </div>
+      <div class="datenav nocap"><button data-act="st-prev" aria-label="Periodo anterior">‹</button><span>${esc(title)}</span>
+        <button data-act="st-next" aria-label="Periodo siguiente" ${stat.off >= 0 ? 'disabled' : ''}>›</button></div>`;
+
+    if (!cur.sum) return head + `<div class="panel muted">No hay tiempo registrado en este periodo.</div>` + (free ? lockedHTML() : '');
+
+    // 1. Reparto
+    const ids = Object.keys(cur.tot).sort((a, b) => cur.tot[b] - cur.tot[a]);
+    const max = cur.tot[ids[0]];
+    const rows = ids.map(id => `
+      <div class="row" style="--c:${pcolor(id)}"><span class="dot"></span><span>${esc(pname(id))}</span>
+        <span class="num">${hm(cur.tot[id])}</span><span class="pct num">${Math.round(cur.tot[id] / cur.sum * 100)}%</span>
+        <div class="bar"><i style="width:${(cur.tot[id] / max * 100).toFixed(1)}%"></i></div></div>`).join('');
+    const nDays = daysBetween(from, to) + 1;
+    const dayKeys = Array.from({ length: nDays }, (_, i) => shiftKey(from, i));
+    const dayMax = Math.max(1, ...dayKeys.map(k => Object.values(cur.perDay[k] || {}).reduce((a, b) => a + b, 0)));
+    const cols = dayKeys.map(k => {
+      const pd = cur.perDay[k] || {}, tot = Object.values(pd).reduce((a, b) => a + b, 0);
+      const stack = ids.filter(id => pd[id]).map(id => `<i style="--c:${pcolor(id)};height:${(pd[id] / dayMax * 100).toFixed(1)}%"></i>`).join('');
+      const d = keyToDate(k), lbl = stat.span === 'week' ? WD[(d.getDay() + 6) % 7] : (d.getDate() === 1 || d.getDate() % 5 === 0 ? d.getDate() : '');
+      return `<div class="col ${k > today ? 'future' : ''}" title="${esc(dateLabel(k))}: ${hm(tot)}"><div class="stack">${stack}</div><span>${lbl}</span></div>`;
+    }).join('');
+    const reparto = `
+      <div class="panel">
+        <div><div class="muted small">Total ${free ? `de los últimos ${FREE_DAYS} días` : stat.span === 'week' ? 'de la semana' : 'del mes'}</div><div class="total num">${hm(cur.sum)}</div></div>
+        ${rows}
+      </div>
+      <div class="panel">
+        <div class="muted small">Cada día</div>
+        <div class="cols ${stat.span}">${cols}</div>
+      </div>`;
+    if (free) return head + reparto + lockedHTML();
+
+    // 3. Comparación con el periodo anterior
+    const delta = cur.sum - prv.sum;
+    const all = [...new Set([...Object.keys(cur.tot), ...Object.keys(prv.tot)])]
+      .map(id => ({ id, d: (cur.tot[id] || 0) - (prv.tot[id] || 0) }))
+      .filter(x => Math.abs(x.d) >= 60000).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 5);
+    const compara = `
+      <div class="panel">
+        <div class="muted small">Frente ${isNow ? `a los mismos días ${stat.span === 'week' ? 'de la semana' : 'del mes'} anterior` : `${stat.span === 'week' ? 'a la semana' : 'al mes'} anterior`}</div>
+        ${prv.sum ? `<div class="total num">${signed(delta)} <span class="muted small">(${hm(prv.sum)} antes)</span></div>
+          ${all.map(x => `<div class="row delta" style="--c:${pcolor(x.id)}"><span class="dot"></span><span>${esc(pname(x.id))}</span><span class="num ${x.d > 0 ? 'up' : 'down'}">${signed(x.d)}</span><span></span></div>`).join('')}`
+        : `<div class="muted">No hay datos ${stat.span === 'week' ? 'de la semana' : 'del mes'} anterior para comparar.</div>`}
+      </div>`;
+
+    // 4. Ritmo
+    const segs = cur.list.length;
+    const hStart = Math.min(...cur.hours.map(r => r.findIndex(v => v > 0)).filter(i => i >= 0), 8);
+    const hEnd = Math.max(...cur.hours.map(r => { for (let i = 23; i >= 0; i--) if (r[i] > 0) return i; return -1; }), 19);
+    const hMax = Math.max(1, ...cur.hours.flat());
+    const hrs = Array.from({ length: hEnd - hStart + 1 }, (_, i) => hStart + i);
+    const heat = `<div class="heat" style="--n:${hrs.length}">
+        <span></span>${hrs.map(h => `<span class="hl">${h % 2 === 0 ? h : ''}</span>`).join('')}
+        ${cur.hours.map((r, wd) => `<span class="hl">${WD[wd]}</span>` + hrs.map(h => `<i style="opacity:${r[h] ? (0.15 + 0.85 * r[h] / hMax).toFixed(2) : 0}" title="${WD[wd]} ${h}:00 · ${hm(r[h])}"></i>`).join('')).join('')}
+      </div>`;
+    const ritmo = `
+      <div class="panel">
+        <div class="muted small">Tu ritmo</div>
+        <div class="kpis">
+          <div><b class="num">${hm(cur.sum / Math.max(1, cur.worked))}</b><span>de media por día trabajado (${cur.worked} día${cur.worked === 1 ? '' : 's'})</span></div>
+          <div><b class="num">${(cur.switches / Math.max(1, cur.worked)).toFixed(1).replace('.', ',')}</b><span>cambios de proyecto al día</span></div>
+          <div><b class="num">${hm(cur.sum / Math.max(1, segs))}</b><span>dura de media cada tramo</span></div>
+        </div>
+        <div class="muted small">A qué horas trabajas</div>
+        ${heat}
+      </div>`;
+    return head + reparto + compara + ritmo;
+  }
+  function lockedHTML() {
+    return `
+      <div class="panel locked">
+        <h3>Más estadísticas con Pro <span class="pro-badge">Pro</span></h3>
+        <p class="small muted">Meses completos y semanas anteriores, comparación con el periodo anterior, tu media diaria, cuántas veces cambias de proyecto y a qué horas trabajas más.</p>
+        <button class="primary" data-act="go" data-v="settings">Activar Pro</button>
+      </div>`;
+  }
+
   const pipBack = document.getElementById('pipback');
   if (pipBack) pipBack.addEventListener('click', () => { if (pipWin) pipWin.close(); });
 
@@ -726,6 +859,15 @@
       viewDate = shiftKey(viewDate, -1); copyText = null; return render();
     }
     if (act === 'next') { viewDate = shiftKey(viewDate, 1); copyText = null; return render(); }
+    if (act === 'st-span') {
+      if (limited() && b.dataset.span !== 'week') return toast('Las estadísticas por meses son de Pro.');
+      stat.span = b.dataset.span; stat.off = 0; track('stats_' + stat.span); return render();
+    }
+    if (act === 'st-prev') {
+      if (limited()) return toast('Con Pro ves las estadísticas de semanas y meses anteriores.');
+      stat.off--; return render();
+    }
+    if (act === 'st-next') { if (stat.off < 0) stat.off++; return render(); }
     if (act === 'compact') { prefs.compact = !prefs.compact; prefsSave(); if (prefs.compact) track('compact'); return render(); }
     if (act === 'pip') return openPip();
     if (act === 'pipsize') { prefs.pipBig = !prefs.pipBig; prefsSave(); app.classList.toggle('pip-big', prefs.pipBig); track(prefs.pipBig ? 'pip_big' : 'pip_small'); render(); return fitPip(); }
