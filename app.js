@@ -81,3 +81,29 @@
   window.addEventListener('resize', update);
   update();
 })();
+
+// Botón «Volver al inicio»: aparece al bajar y sube con un desplazamiento suave
+(function () {
+  var btn = document.querySelector('.to-top');
+  if (!btn) return;
+  var shown = false, ticking = false;
+  function update() {
+    ticking = false;
+    var show = window.scrollY > Math.max(480, window.innerHeight * 0.8);
+    if (show === shown) return;
+    shown = show;
+    btn.classList.toggle('is-visible', show);
+    btn.setAttribute('aria-hidden', show ? 'false' : 'true');
+    btn.tabIndex = show ? 0 : -1;
+  }
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+  }, { passive: true });
+  btn.addEventListener('click', function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    var brand = document.querySelector('.brand');
+    if (brand) { try { brand.focus({ preventScroll: true }); } catch (e) { brand.focus(); } }
+  });
+  update();
+})();
