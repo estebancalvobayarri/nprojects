@@ -190,6 +190,7 @@ function welcomeEmail(env) {
 <h1 style="font-size:22px;margin:0 0 12px">¡Gracias por apuntarte!</h1>
 <p style="margin:0 0 16px">Ya estás en la lista de nprojects para Windows: te escribiremos cuando salga.</p>
 <p style="margin:0 0 16px">Mientras tanto, ya puedes instalar la app web desde <strong>Chrome o Edge</strong> y usarla gratis y sin cuenta: <a href="${S}/app/" style="color:#C2410C">abrir nprojects</a>.</p>
+<p style="margin:0 0 16px;font-size:14px;color:#5C5850">Si abres nprojects desde el ordenador del trabajo y te sale un aviso de seguridad de tu empresa, es normal: algunos filtros corporativos avisan al entrar en cualquier web creada hace poco. Pulsa «Continue» o «Continuar» y entrarás sin problema.</p>
 <p style="margin:0 0 12px">Además, <strong>tu precio de fundador ya está disponible</strong>. Usa este código al comprar nprojects Pro y pagarás <strong>19 € en lugar de 29 €</strong>, pago único:</p>
 <p style="margin:0 0 16px;padding:12px 16px;background:#F7F6F3;border:1px dashed #C9C5BC;border-radius:12px;text-align:center;font-family:Menlo,Consolas,monospace;font-size:22px;font-weight:700;letter-spacing:.08em">FUNDADOR</p>
 <p style="margin:0 0 20px">Tu licencia valdrá también para la app de Windows cuando salga.</p>
@@ -201,6 +202,8 @@ function welcomeEmail(env) {
 Ya estás en la lista de nprojects para Windows: te escribiremos cuando salga.
 
 Mientras tanto, ya puedes instalar la app web desde Chrome o Edge y usarla gratis y sin cuenta: ${S}/app/
+
+Si abres nprojects desde el ordenador del trabajo y te sale un aviso de seguridad de tu empresa, es normal: algunos filtros corporativos avisan al entrar en cualquier web creada hace poco. Pulsa «Continue» o «Continuar» y entrarás sin problema.
 
 Además, tu precio de fundador ya está disponible. Usa el código FUNDADOR al comprar nprojects Pro y pagarás 19 € en lugar de 29 €, pago único. Tu licencia valdrá también para la app de Windows cuando salga.
 
