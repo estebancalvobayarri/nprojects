@@ -141,6 +141,8 @@ button[disabled]{opacity:.6;cursor:default}
 .price.founder{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .price.founder .amount-row span:last-child,.price.founder p{color:#C9C7C2}
 .price.founder p{font-size:15px;line-height:1.6}
+/* Móvil (una columna): Gratis, Fundador y Pro, en ese orden */
+@media (max-width:640px){.price.founder{order:1}.price.featured{order:2}}
 
 /* FAQ */
 .faq{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px 48px}
