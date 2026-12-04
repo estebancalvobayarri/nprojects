@@ -185,18 +185,26 @@ Enviado por nprojects · Aviso legal: ${S}/aviso-legal/`;
 
 function welcomeEmail(env) {
   const S = site(env);
-  const subject = 'Te avisaremos cuando salga nprojects para Windows';
+  const subject = 'Ya estás en la lista de nprojects (y tu precio de fundador)';
   const html = emailLayout(env, `
 <h1 style="font-size:22px;margin:0 0 12px">¡Gracias por apuntarte!</h1>
-<p style="margin:0 0 16px">Ya estás en la lista de nprojects para Windows. Te escribiremos cuando salga, junto con tu <strong>precio de fundador: 19 €, pago único</strong>.</p>
-<p style="margin:0 0 16px">Mientras tanto, ya puedes usar la app web en Chrome o Edge, gratis y sin cuenta: <a href="${S}/app/" style="color:#C2410C">abrir nprojects</a>.</p>
+<p style="margin:0 0 16px">Ya estás en la lista de nprojects para Windows: te escribiremos cuando salga.</p>
+<p style="margin:0 0 16px">Mientras tanto, ya puedes instalar la app web desde <strong>Chrome o Edge</strong> y usarla gratis y sin cuenta: <a href="${S}/app/" style="color:#C2410C">abrir nprojects</a>.</p>
+<p style="margin:0 0 12px">Además, <strong>tu precio de fundador ya está disponible</strong>. Usa este código al comprar nprojects Pro y pagarás <strong>19 € en lugar de 29 €</strong>, pago único:</p>
+<p style="margin:0 0 16px;padding:12px 16px;background:#F7F6F3;border:1px dashed #C9C5BC;border-radius:12px;text-align:center;font-family:Menlo,Consolas,monospace;font-size:22px;font-weight:700;letter-spacing:.08em">FUNDADOR</p>
+<p style="margin:0 0 20px">Tu licencia valdrá también para la app de Windows cuando salga.</p>
+<p style="margin:0 0 24px"><a href="${S}/comprar/" style="display:inline-block;background:#17171A;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px">Comprar Pro a 19 €</a></p>
 <p style="margin:0 0 16px">Si tienes ideas o dudas, responde a este correo: lo leemos todo.</p>
 <p style="margin:0;font-size:13px;color:#8A867D">Solo te escribiremos sobre nprojects. Si no quieres recibir más correos, responde con la palabra BAJA.</p>`);
   const text = `¡Gracias por apuntarte!
 
-Ya estás en la lista de nprojects para Windows. Te escribiremos cuando salga, junto con tu precio de fundador: 19 €, pago único.
+Ya estás en la lista de nprojects para Windows: te escribiremos cuando salga.
 
-Mientras tanto, ya puedes usar la app web en Chrome o Edge, gratis y sin cuenta: ${S}/app/
+Mientras tanto, ya puedes instalar la app web desde Chrome o Edge y usarla gratis y sin cuenta: ${S}/app/
+
+Además, tu precio de fundador ya está disponible. Usa el código FUNDADOR al comprar nprojects Pro y pagarás 19 € en lugar de 29 €, pago único. Tu licencia valdrá también para la app de Windows cuando salga.
+
+Comprar Pro: ${S}/comprar/
 
 Si tienes ideas o dudas, responde a este correo: lo leemos todo.
 
