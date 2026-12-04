@@ -161,6 +161,12 @@ button[disabled]{opacity:.6;cursor:default}
 .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);padding-bottom:40px}
 .foot-links{display:flex;gap:16px;flex-wrap:wrap}
 .foot-links a{color:var(--muted)}
+/* Crédito de diseño: debajo de los enlaces, con una línea en blanco antes y alineado a la derecha.
+   El logo se pinta con el color del pie (máscara), así siempre coincide con el resto de textos. */
+.foot-credit{flex-basis:100%;display:flex;justify-content:flex-end;margin-top:1.5em;color:var(--muted)}
+.foot-credit span{display:block;width:97px;height:15px;background-color:currentColor;
+  -webkit-mask:url(img/credito-ec.svg) no-repeat center/contain;mask:url(img/credito-ec.svg) no-repeat center/contain}
+.foot-credit:hover span,.foot-credit:focus-visible span{background-color:var(--ink)}
 .on-accent .hint{color:inherit;opacity:.85}
 .on-accent .hint a{color:inherit;text-decoration:underline}
 
