@@ -46,6 +46,8 @@
   .links{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
   .links button{border:none;background:transparent;color:var(--muted);padding:4px 8px;font-size:13px}
   .links button:hover{color:var(--ink)}
+  .links a{color:var(--muted);padding:4px 8px;font-size:13px;text-decoration:none}
+  .links a:hover{color:var(--ink)}
   .sync{text-align:center;font-size:11px;color:var(--muted)}
   .hint{font-size:12px;color:var(--muted);text-align:center}
   /* Indicación de uso: cursiva y más pequeña, para no confundirla con los menús de debajo */
@@ -154,7 +156,7 @@
   /* Cabecera de la app */
   .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .logo{display:flex;align-items:center;gap:7px;font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink)}
-  .topbar .links button{padding:4px 6px}
+  .topbar .links button,.topbar .links a{padding:4px 6px}
   #app.in-pip .topbar, #app.compact .topbar{display:none}
 
   /* Ajustes y comentarios */

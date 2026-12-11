@@ -296,6 +296,7 @@
       <nav class="links">
         <button data-act="go" data-v="settings">Ajustes</button>
         <button data-act="go" data-v="feedback">Comentarios</button>
+        <a href="../manual/" target="_blank" rel="noopener">Manual de uso</a>
       </nav>`;
     }
     const btns = ps.map((p, i) => `
@@ -320,6 +321,7 @@
         ${pipOk ? '<button data-act="pip">Ventana flotante</button>' : ''}
         <button data-act="go" data-v="settings">Ajustes</button>
         <button data-act="go" data-v="feedback">Comentarios</button>
+        <a href="../manual/" target="_blank" rel="noopener">Manual de uso</a>
       </nav>`;
   }
 
